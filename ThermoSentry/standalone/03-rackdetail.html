@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThermoSentry - 机架详情</title>
+    <link rel="stylesheet" href="css/common.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-logo"><div class="icon">🌡️</div><div><h2>ThermoSentry</h2><span>DC Monitor v1.0</span></div></div>
+        <nav class="nav-section"><div class="nav-section-title">监控</div>
+            <a href="02-floorplan.html" class="nav-item">📊 楼层平面图</a>
+            <a href="03-rackdetail.html" class="nav-item active">🖥️ 机架详情</a>
+            <a href="04-alerts.html" class="nav-item">🔔 告警中心 <span class="nav-badge">3</span></a></nav>
+        <nav class="nav-section"><div class="nav-section-title">分析</div>
+            <a href="05-reports.html" class="nav-item">📋 合规报告</a>
+            <a href="06-pue.html" class="nav-item">⚡ PUE 计算器</a></nav>
+        <nav class="nav-section"><div class="nav-section-title">系统</div>
+            <a href="07-admin.html" class="nav-item">⚙️ 系统管理</a>
+            <a href="08-observability.html" class="nav-item">📈 运维监控</a></nav>
+        <div class="sidebar-footer"><div class="user-row"><div class="user-avatar">A</div><div><div class="user-name">Admin</div><div class="user-role">系统管理员</div></div></div></div>
+    </aside>
+    <div class="main">
+        <div class="header">
+            <div>
+                <div class="breadcrumb"><a href="02-floorplan.html">楼层平面图</a> / Zone-A3 / R-17</div>
+                <h3>机架 R-17 详情</h3>
+            </div>
+        </div>
+        <div class="content">
+            <div class="detail-grid">
+                <div class="card">
+                    <h4 style="color:var(--text-primary);font-size:14px;margin-bottom:14px;font-weight:700">传感器立视图</h4>
+                    <div class="rack-frame" id="rackFrame"></div>
+                </div>
+                <div class="right-panel">
+                    <div class="info-cards">
+                        <div class="info-card"><div class="label">平均温度</div><div class="value">87.3<span class="unit">°F</span></div></div>
+                        <div class="info-card"><div class="label">平均湿度</div><div class="value">52<span class="unit">%RH</span></div></div>
+                        <div class="info-card"><div class="label">平均气流</div><div class="value">4.2<span class="unit">ft/s</span></div></div>
+                    </div>
+                    <div class="chart-card">
+                        <h4>温度趋势 <div class="time-tabs"><button class="time-tab active">1h</button><button class="time-tab">6h</button><button class="time-tab">24h</button><button class="time-tab">7d</button></div></h4>
+                        <div class="chart-container"><canvas id="tempChart"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <h4>湿度 & 气流趋势 <div class="time-tabs"><button class="time-tab active">1h</button><button class="time-tab">6h</button><button class="time-tab">24h</button></div></h4>
+                        <div class="chart-container"><canvas id="humidChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const sensors = [
+            { pos:'前置-顶部', temp:88.2, humidity:51, airflow:4.5 },
+            { pos:'前置-中部', temp:86.5, humidity:53, airflow:4.2 },
+            { pos:'前置-底部', temp:84.1, humidity:55, airflow:3.8 },
+            { pos:'后置-顶部', temp:98.7, humidity:48, airflow:5.1 },
+            { pos:'后置-中部', temp:96.3, humidity:49, airflow:4.9 },
+            { pos:'后置-底部', temp:92.4, humidity:50, airflow:4.6 }
+        ];
+        function tempColor(t) {
+            if (t < 77) return { bg:'var(--green)', label:'正常' };
+            if (t < 89.6) return { bg:'var(--yellow)', label:'偏高' };
+            if (t < 100.4) return { bg:'var(--orange)', label:'高温' };
+            return { bg:'var(--red)', label:'危险' };
+        }
+        const frame = document.getElementById('rackFrame');
+        sensors.forEach(s => {
+            const c = tempColor(s.temp);
+            frame.innerHTML += `
+                <div class="sensor-slot">
+                    <div class="sensor-indicator" style="background:${c.bg}">${s.temp}°</div>
+                    <div>
+                        <div class="sensor-label">${s.pos}</div>
+                        <div class="sensor-temp">${s.temp}°F <span style="font-size:11px;color:${c.bg}">${c.label}</span></div>
+                        <div class="sensor-extra">湿度 ${s.humidity}%RH · 气流 ${s.airflow} ft/s</div>
+                    </div>
+                </div>`;
+        });
+        const labels = Array.from({length:12}, (_,i) => `${55-i*5}m前`).reverse();
+        const chartDefaults = { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ labels:{ color:'#94a3b8', font:{size:10} } } }, scales:{ x:{ ticks:{color:'#64748b',font:{size:10}}, grid:{color:'var(--border-primary)'} }, y:{ ticks:{color:'#64748b',font:{size:10}}, grid:{color:'var(--border-primary)'} } } };
+        new Chart(document.getElementById('tempChart'), { type:'line', data: { labels, datasets: [
+            { label:'前置-顶部', data:[82,83,84,85,86,86,87,87,88,88,88,88.2], borderColor:'#f59e0b', tension:0.4, pointRadius:2 },
+            { label:'后置-顶部', data:[92,93,94,95,96,96,97,97,98,98,98,98.7], borderColor:'#ef4444', tension:0.4, pointRadius:2 },
+            { label:'后置-底部', data:[86,87,88,89,90,90,91,91,92,92,92,92.4], borderColor:'#f97316', tension:0.4, pointRadius:2 }
+        ]}, options:{ ...chartDefaults, scales:{ ...chartDefaults.scales, y:{ ...chartDefaults.scales.y, min:75, max:105 } } } });
+        new Chart(document.getElementById('humidChart'), { type:'line', data: { labels, datasets: [
+            { label:'湿度 %RH', data:[50,51,51,52,52,53,53,52,52,51,51,52], borderColor:'#8b5cf6', tension:0.4, pointRadius:2, yAxisID:'y' },
+            { label:'气流 ft/s', data:[4.0,4.1,4.1,4.2,4.2,4.3,4.3,4.2,4.2,4.2,4.2,4.2], borderColor:'#06b6d4', tension:0.4, pointRadius:2, yAxisID:'y1' }
+        ]}, options:{ ...chartDefaults, scales:{ x:chartDefaults.scales.x, y:{ position:'left', min:40, max:100, ticks:{color:'#8b5cf6',font:{size:10}}, grid:{color:'var(--border-primary)'} }, y1:{ position:'right', min:0, max:10, ticks:{color:'#06b6d4',font:{size:10}}, grid:{drawOnChartArea:false} } } } });
+    </script>
+</body>
+</html>

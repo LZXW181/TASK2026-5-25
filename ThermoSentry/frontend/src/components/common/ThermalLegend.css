@@ -1,0 +1,65 @@
+.thermal-legend {
+  padding: 1rem;
+  background: #f9fafb;
+  border-radius: 0.5rem;
+  border: 1px solid #e5e7eb;
+}
+
+.legend-title {
+  margin: 0 0 0.75rem 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.legend-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.legend-color {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.legend-label {
+  font-size: 0.875rem;
+  color: #374151;
+  min-width: 60px;
+}
+
+.legend-range {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.thermal-legend.compact {
+  padding: 0.5rem;
+  background: transparent;
+  border: none;
+}
+
+.thermal-legend.compact .legend-items {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.thermal-legend.compact .legend-color {
+  width: 12px;
+  height: 12px;
+}
+
+.thermal-legend.compact .legend-label {
+  font-size: 0.75rem;
+  min-width: auto;
+}

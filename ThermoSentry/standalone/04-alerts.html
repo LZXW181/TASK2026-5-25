@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThermoSentry - 告警中心</title>
+    <link rel="stylesheet" href="css/common.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-logo"><div class="icon">🌡️</div><div><h2>ThermoSentry</h2><span>DC Monitor v1.0</span></div></div>
+        <nav class="nav-section"><div class="nav-section-title">监控</div>
+            <a href="02-floorplan.html" class="nav-item">📊 楼层平面图</a>
+            <a href="03-rackdetail.html" class="nav-item">🖥️ 机架详情</a>
+            <a href="04-alerts.html" class="nav-item active">🔔 告警中心</a></nav>
+        <nav class="nav-section"><div class="nav-section-title">分析</div>
+            <a href="05-reports.html" class="nav-item">📋 合规报告</a>
+            <a href="06-pue.html" class="nav-item">⚡ PUE 计算器</a></nav>
+        <nav class="nav-section"><div class="nav-section-title">系统</div>
+            <a href="07-admin.html" class="nav-item">⚙️ 系统管理</a>
+            <a href="08-observability.html" class="nav-item">📈 运维监控</a></nav>
+        <div class="sidebar-footer"><div class="user-row"><div class="user-avatar">A</div><div><div class="user-name">Admin</div><div class="user-role">系统管理员</div></div></div></div>
+    </aside>
+    <div class="main">
+        <div class="header"><h3>告警中心</h3></div>
+        <div class="content">
+            <div class="stats-bar">
+                <div class="stat-card danger"><div class="stat-label">Emergency</div><div class="stat-value">1</div></div>
+                <div class="stat-card" style="border-color:rgba(249,115,22,0.3)"><div class="stat-label">Critical</div><div class="stat-value" style="color:var(--orange)">2</div></div>
+                <div class="stat-card warning"><div class="stat-label">Warning</div><div class="stat-value">4</div></div>
+                <div class="stat-card"><div class="stat-label">Info</div><div class="stat-value" style="color:var(--accent)">8</div></div>
+            </div>
+            <div class="filter-bar">
+                <select id="filterSeverity" class="form-select" style="width:auto"><option value="">全部级别</option><option value="emergency">Emergency</option><option value="critical">Critical</option><option value="warning">Warning</option><option value="info">Info</option></select>
+                <select id="filterStatus" class="form-select" style="width:auto"><option value="">全部状态</option><option value="open">Open</option><option value="acknowledged">Acknowledged</option><option value="escalated">Escalated</option><option value="resolved">Resolved</option></select>
+                <input type="text" class="form-input" placeholder="搜索告警..." style="flex:1;min-width:200px">
+            </div>
+            <div class="card" style="padding:0;overflow:hidden">
+                <table class="data-table">
+                    <thead><tr><th>ID</th><th>级别</th><th>类型</th><th>消息</th><th>机架/区域</th><th>状态</th><th>时间</th><th>操作</th></tr></thead>
+                    <tbody id="alertBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="modal">
+        <div class="modal">
+            <h3 id="modalTitle">确认操作</h3>
+            <p id="modalMsg">确定要执行此操作吗？</p>
+            <div class="modal-actions">
+                <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+                <button class="btn btn-primary" onclick="confirmAction()">确认</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        const alerts = [
+            { id:1024, severity:'emergency', type:'预测性告警', msg:'Zone-A3 R-17 预测温度将在30分钟内超过95°F', rack:'R-17', zone:'Zone-A3', status:'open', time:'10:42' },
+            { id:1023, severity:'critical', type:'温度超标', msg:'Zone-A3 R-15 后置-顶部传感器温度达 101.2°F', rack:'R-15', zone:'Zone-A3', status:'acknowledged', time:'10:38' },
+            { id:1022, severity:'critical', type:'温度超标', msg:'Zone-B1 R-08 后置-中部传感器温度达 100.8°F', rack:'R-08', zone:'Zone-B1', status:'open', time:'10:35' },
+            { id:1021, severity:'warning', type:'CEI 低', msg:'Zone-B1 冷却效率指数 CEI=0.62，低于阈值 0.65', rack:'-', zone:'Zone-B1', status:'acknowledged', time:'10:30' },
+            { id:1020, severity:'warning', type:'CEI 低', msg:'Zone-A3 冷却效率指数 CEI=0.62，低于阈值 0.65', rack:'-', zone:'Zone-A3', status:'open', time:'10:28' },
+            { id:1019, severity:'warning', type:'温度趋势', msg:'Zone-A2 R-12 温度持续上升，预计2小时内达警戒值', rack:'R-12', zone:'Zone-A2', status:'escalated', time:'10:20' },
+            { id:1018, severity:'warning', type:'湿度偏高', msg:'Zone-B3 R-04 湿度达 78%RH，超过建议范围', rack:'R-04', zone:'Zone-B3', status:'open', time:'10:15' },
+            { id:1017, severity:'info', type:'系统事件', msg:'CSV批量导入完成，共导入 2,450 条传感器记录', rack:'-', zone:'-', status:'resolved', time:'10:10' }
+        ];
+        function renderAlerts() {
+            const sev = document.getElementById('filterSeverity').value;
+            const st = document.getElementById('filterStatus').value;
+            const filtered = alerts.filter(a => (!sev || a.severity===sev) && (!st || a.status===st));
+            document.getElementById('alertBody').innerHTML = filtered.map(a => `<tr>
+                <td style="color:var(--text-muted)">#${a.id}</td>
+                <td><span class="severity-badge ${a.severity}">${a.severity}</span></td>
+                <td>${a.type}</td>
+                <td>${a.msg}</td>
+                <td>${a.rack !== '-' ? a.zone+' / '+a.rack : a.zone}</td>
+                <td><span class="status-badge ${a.status}">${a.status}</span></td>
+                <td style="color:var(--text-muted)">${a.time}</td>
+                <td>${a.status==='open'?`<button class="btn btn-sm btn-primary" onclick="showModal('确认告警','确定要确认此告警吗？')">确认</button>`:''}${a.status==='acknowledged'?`<button class="btn btn-sm btn-warning" onclick="showModal('升级告警','确定要升级此告警吗？')">升级</button> `:''}${a.status!=='resolved'?`<button class="btn btn-sm btn-success" onclick="showModal('解决告警','确定要标记为已解决吗？')">解决</button>`:''}</td>
+            </tr>`).join('');
+        }
+        document.getElementById('filterSeverity').onchange = renderAlerts;
+        document.getElementById('filterStatus').onchange = renderAlerts;
+        function showModal(t,m){ document.getElementById('modalTitle').textContent=t; document.getElementById('modalMsg').textContent=m; document.getElementById('modal').classList.add('show'); }
+        function closeModal(){ document.getElementById('modal').classList.remove('show'); }
+        function confirmAction(){ closeModal(); }
+        renderAlerts();
+    </script>
+</body>
+</html>

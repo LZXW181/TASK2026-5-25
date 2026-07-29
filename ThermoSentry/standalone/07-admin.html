@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThermoSentry - 系统管理</title>
+    <link rel="stylesheet" href="css/common.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-logo"><div class="icon">🌡️</div><div><h2>ThermoSentry</h2><span>DC Monitor v1.0</span></div></div>
+        <nav class="nav-section"><div class="nav-section-title">监控</div>
+            <a href="02-floorplan.html" class="nav-item">📊 楼层平面图</a>
+            <a href="03-rackdetail.html" class="nav-item">🖥️ 机架详情</a>
+            <a href="04-alerts.html" class="nav-item">🔔 告警中心</a></nav>
+        <nav class="nav-section"><div class="nav-section-title">分析</div>
+            <a href="05-reports.html" class="nav-item">📋 合规报告</a>
+            <a href="06-pue.html" class="nav-item">⚡ PUE 计算器</a></nav>
+        <nav class="nav-section"><div class="nav-section-title">系统</div>
+            <a href="07-admin.html" class="nav-item active">⚙️ 系统管理</a>
+            <a href="08-observability.html" class="nav-item">📈 运维监控</a></nav>
+        <div class="sidebar-footer"><div class="user-row"><div class="user-avatar">A</div><div><div class="user-name">Admin</div><div class="user-role">系统管理员</div></div></div></div>
+    </aside>
+    <div class="main">
+        <div class="header"><h3>系统管理</h3></div>
+        <div class="content">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('users')">用户管理</button>
+                <button class="tab" onclick="switchTab('config')">系统配置</button>
+                <button class="tab" onclick="switchTab('backup')">备份管理</button>
+                <button class="tab" onclick="switchTab('webhook')">Webhook</button>
+            </div>
+
+            <div class="tab-content active" id="tab-users">
+                <div class="card">
+                    <div class="card-header"><h4>用户列表 (5/50)</h4><button class="btn btn-primary" onclick="showModal()">+ 新建用户</button></div>
+                    <table class="data-table">
+                        <thead><tr><th>ID</th><th>用户名</th><th>邮箱</th><th>角色</th><th>状态</th><th>操作</th></tr></thead>
+                        <tbody>
+                            <tr><td>1</td><td>admin</td><td>admin@thermosentry.local</td><td><span class="role-badge admin">管理员</span></td><td><span class="status-dot active"></span>活跃</td><td><button class="btn btn-sm btn-ghost">编辑</button></td></tr>
+                            <tr><td>2</td><td>engineer1</td><td>eng1@thermosentry.local</td><td><span class="role-badge engineer">设施工程师</span></td><td><span class="status-dot active"></span>活跃</td><td><button class="btn btn-sm btn-ghost">编辑</button> <button class="btn btn-sm btn-danger">删除</button></td></tr>
+                            <tr><td>3</td><td>engineer2</td><td>eng2@thermosentry.local</td><td><span class="role-badge engineer">设施工程师</span></td><td><span class="status-dot active"></span>活跃</td><td><button class="btn btn-sm btn-ghost">编辑</button> <button class="btn btn-sm btn-danger">删除</button></td></tr>
+                            <tr><td>4</td><td>viewer1</td><td>view1@thermosentry.local</td><td><span class="role-badge viewer">观察者</span></td><td><span class="status-dot active"></span>活跃</td><td><button class="btn btn-sm btn-ghost">编辑</button> <button class="btn btn-sm btn-danger">删除</button></td></tr>
+                            <tr><td>5</td><td>viewer2</td><td>view2@thermosentry.local</td><td><span class="role-badge viewer">观察者</span></td><td><span class="status-dot inactive"></span>已禁用</td><td><button class="btn btn-sm btn-ghost">编辑</button> <button class="btn btn-sm btn-danger">删除</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-config">
+                <div class="card">
+                    <h4 style="color:var(--text-primary);font-size:15px;margin-bottom:16px;font-weight:700">系统参数配置</h4>
+                    <div class="config-grid">
+                        <div class="config-item"><label>最低温度阈值</label><input type="number" class="form-input" value="5"><div class="desc">低于此值触发低温告警</div></div>
+                        <div class="config-item"><label>最高温度阈值</label><input type="number" class="form-input" value="35"><div class="desc">高于此值触发高温告警</div></div>
+                        <div class="config-item"><label>CEI 告警阈值</label><input type="number" class="form-input" value="0.65" step="0.01"><div class="desc">CEI 低于此值触发 Warning</div></div>
+                        <div class="config-item"><label>PUE 低效阈值</label><input type="number" class="form-input" value="1.6" step="0.1"><div class="desc">PUE 高于此值标记为低效</div></div>
+                        <div class="config-item"><label>数据保留天数</label><input type="number" class="form-input" value="365"><div class="desc">超过此天数的读数将被清理</div></div>
+                        <div class="config-item"><label>备份保留天数</label><input type="number" class="form-input" value="30"><div class="desc">超过此天数的备份将被清理</div></div>
+                        <div class="config-item"><label>预测前瞻时间(分钟)</label><input type="number" class="form-input" value="30"><div class="desc">预测引擎向前推算的分钟数</div></div>
+                        <div class="config-item"><label>最大用户数</label><input type="number" class="form-input" value="50"><div class="desc">系统允许的最大用户账号数</div></div>
+                    </div>
+                    <div style="margin-top:16px"><button class="btn btn-primary">保存配置</button></div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-backup">
+                <div class="card">
+                    <div class="card-header"><h4>数据库备份</h4><button class="btn btn-primary">立即备份</button></div>
+                    <div id="backupList"></div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-webhook">
+                <div class="card">
+                    <div class="card-header"><h4>Webhook 配置</h4><button class="btn btn-primary">+ 添加 Webhook</button></div>
+                    <div class="webhook-item"><span class="webhook-url">https://bms.example.com/api/alerts</span><span class="severity-badge info">alert_created</span><button class="btn btn-sm btn-danger">删除</button></div>
+                    <div class="webhook-item"><span class="webhook-url">https://asset-mgmt.local/hooks/notify</span><span class="severity-badge warning">config_changed</span><button class="btn btn-sm btn-danger">删除</button></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="modal">
+        <div class="modal">
+            <h3 id="modalTitle">新建用户</h3>
+            <div class="form-group"><label>用户名</label><input type="text" class="form-input" placeholder="输入用户名"></div>
+            <div class="form-group"><label>邮箱</label><input type="email" class="form-input" placeholder="输入邮箱"></div>
+            <div class="form-group"><label>密码</label><input type="password" class="form-input" placeholder="至少10位，含大小写和数字"></div>
+            <div class="form-group"><label>角色</label><select class="form-select"><option>观察者</option><option>设施工程师</option><option>管理员</option></select></div>
+            <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="closeModal()">创建</button></div>
+        </div>
+    </div>
+    <script>
+        function switchTab(name){
+            document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('tab-'+name).classList.add('active');
+        }
+        function showModal(){document.getElementById('modal').classList.add('show')}
+        function closeModal(){document.getElementById('modal').classList.remove('show')}
+        const backups=[
+            {name:'thermosentry_2026-07-10_060000.sql.gz',size:'128 MB',date:'2026-07-10 06:00'},
+            {name:'thermosentry_2026-07-09_060000.sql.gz',size:'126 MB',date:'2026-07-09 06:00'},
+            {name:'thermosentry_2026-07-08_060000.sql.gz',size:'124 MB',date:'2026-07-08 06:00'},
+            {name:'thermosentry_2026-07-07_060000.sql.gz',size:'122 MB',date:'2026-07-07 06:00'},
+            {name:'thermosentry_2026-07-06_060000.sql.gz',size:'120 MB',date:'2026-07-06 06:00'}
+        ];
+        document.getElementById('backupList').innerHTML=backups.map(b=>`
+            <div class="list-item"><div class="item-info"><div class="name">${b.name}</div><div class="meta">${b.date} · ${b.size}</div></div>
+            <div style="display:flex;gap:6px"><button class="btn btn-sm btn-primary">恢复</button><button class="btn btn-sm btn-danger">删除</button></div></div>`).join('');
+    </script>
+</body>
+</html>

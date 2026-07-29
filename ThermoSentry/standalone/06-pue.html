@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThermoSentry - PUE 计算器</title>
+    <link rel="stylesheet" href="css/common.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-logo"><div class="icon">🌡️</div><div><h2>ThermoSentry</h2><span>DC Monitor v1.0</span></div></div>
+        <nav class="nav-section"><div class="nav-section-title">监控</div>
+            <a href="02-floorplan.html" class="nav-item">📊 楼层平面图</a>
+            <a href="03-rackdetail.html" class="nav-item">🖥️ 机架详情</a>
+            <a href="04-alerts.html" class="nav-item">🔔 告警中心</a></nav>
+        <nav class="nav-section"><div class="nav-section-title">分析</div>
+            <a href="05-reports.html" class="nav-item">📋 合规报告</a>
+            <a href="06-pue.html" class="nav-item active">⚡ PUE 计算器</a></nav>
+        <nav class="nav-section"><div class="nav-section-title">系统</div>
+            <a href="07-admin.html" class="nav-item">⚙️ 系统管理</a>
+            <a href="08-observability.html" class="nav-item">📈 运维监控</a></nav>
+        <div class="sidebar-footer"><div class="user-row"><div class="user-avatar">A</div><div><div class="user-name">Admin</div><div class="user-role">系统管理员</div></div></div></div>
+    </aside>
+    <div class="main">
+        <div class="header"><h3>PUE 计算器</h3></div>
+        <div class="content" style="display:flex;gap:24px">
+            <div class="card" style="flex:1;max-width:440px">
+                <h4 style="color:var(--text-primary);font-size:15px;margin-bottom:20px;font-weight:700">输入功率数据</h4>
+                <div class="form-group">
+                    <label>设施总功率</label>
+                    <input type="number" class="form-input" id="totalPower" placeholder="0.00" value="520" style="text-align:center;font-size:18px;font-weight:700">
+                    <div style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:4px">kW (千瓦)</div>
+                </div>
+                <div class="form-group">
+                    <label>IT 设备功率</label>
+                    <input type="number" class="form-input" id="itPower" placeholder="0.00" value="380" style="text-align:center;font-size:18px;font-weight:700">
+                    <div style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:4px">kW (千瓦)</div>
+                </div>
+                <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;font-size:14px" onclick="calculatePUE()">计算 PUE</button>
+            </div>
+            <div class="card" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center">
+                <h4 style="color:var(--text-primary);font-size:15px;margin-bottom:20px;font-weight:700">计算结果</h4>
+                <div class="pue-display">
+                    <div class="pue-ring" id="pueRing">
+                        <div class="pue-value" id="pueValue">1.37</div>
+                        <div class="pue-label">PUE</div>
+                    </div>
+                </div>
+                <div class="pue-status" id="pueStatus">节能效率良好</div>
+                <div style="width:100%">
+                    <div class="status-row"><span class="label">设施总功率</span><span class="value" id="infoTotal">520 kW</span></div>
+                    <div class="status-row"><span class="label">IT 设备功率</span><span class="value" id="infoIt">380 kW</span></div>
+                    <div class="status-row"><span class="label">冷却/其他功率</span><span class="value" id="infoOther">140 kW</span></div>
+                    <div class="status-row"><span class="label">效率阈值</span><span class="value">1.6</span></div>
+                </div>
+                <div class="alert-banner" id="alertBanner"><span>⚠️</span><span>PUE 值超过 1.6 阈值，当前设施冷却效率偏低，建议优化冷却系统配置。</span></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function calculatePUE(){
+            const total=parseFloat(document.getElementById('totalPower').value)||0;
+            const it=parseFloat(document.getElementById('itPower').value)||0;
+            if(it<=0){alert('IT设备功率必须大于0');return}
+            const pue=total/it;
+            document.getElementById('pueValue').textContent=pue.toFixed(2);
+            document.getElementById('infoTotal').textContent=total+' kW';
+            document.getElementById('infoIt').textContent=it+' kW';
+            document.getElementById('infoOther').textContent=(total-it)+' kW';
+            const ring=document.getElementById('pueRing');
+            const status=document.getElementById('pueStatus');
+            const banner=document.getElementById('alertBanner');
+            if(pue<=1.6){ring.className='pue-ring good';status.className='pue-status good';status.textContent='节能效率良好';banner.className='alert-banner'}
+            else{ring.className='pue-ring bad';status.className='pue-status bad';status.textContent='冷却效率偏低';banner.className='alert-banner show'}
+        }
+    </script>
+</body>
+</html>

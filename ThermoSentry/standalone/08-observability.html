@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThermoSentry - 运维监控</title>
+    <link rel="stylesheet" href="css/common.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-logo"><div class="icon">🌡️</div><div><h2>ThermoSentry</h2><span>DC Monitor v1.0</span></div></div>
+        <nav class="nav-section"><div class="nav-section-title">监控</div>
+            <a href="02-floorplan.html" class="nav-item">📊 楼层平面图</a>
+            <a href="03-rackdetail.html" class="nav-item">🖥️ 机架详情</a>
+            <a href="04-alerts.html" class="nav-item">🔔 告警中心</a></nav>
+        <nav class="nav-section"><div class="nav-section-title">分析</div>
+            <a href="05-reports.html" class="nav-item">📋 合规报告</a>
+            <a href="06-pue.html" class="nav-item">⚡ PUE 计算器</a></nav>
+        <nav class="nav-section"><div class="nav-section-title">系统</div>
+            <a href="07-admin.html" class="nav-item">⚙️ 系统管理</a>
+            <a href="08-observability.html" class="nav-item active">📈 运维监控</a></nav>
+        <div class="sidebar-footer"><div class="user-row"><div class="user-avatar">A</div><div><div class="user-name">Admin</div><div class="user-role">系统管理员</div></div></div></div>
+    </aside>
+    <div class="main">
+        <div class="header">
+            <h3>运维监控面板</h3>
+            <span class="header-meta">自动刷新: 30s · 上次更新: 11:28:45</span>
+        </div>
+        <div class="content">
+            <div class="stats-bar">
+                <div class="stat-card"><div class="stat-label">API 延迟 P50</div><div class="stat-value">23<span style="font-size:13px;color:var(--text-muted)"> ms</span></div><div class="stat-sub">正常</div></div>
+                <div class="stat-card"><div class="stat-label">API 延迟 P95</div><div class="stat-value">87<span style="font-size:13px;color:var(--text-muted)"> ms</span></div><div class="stat-sub">正常</div></div>
+                <div class="stat-card warning"><div class="stat-label">API 延迟 P99</div><div class="stat-value">245<span style="font-size:13px;color:var(--text-muted)"> ms</span></div><div class="stat-sub" style="color:var(--yellow)">偏高</div></div>
+                <div class="stat-card"><div class="stat-label">请求量/分钟</div><div class="stat-value">342</div><div class="stat-sub">过去1小时平均</div></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+                <div class="chart-card"><h4>API 延迟趋势 (最近1小时)</h4><div class="chart-container"><canvas id="latencyChart"></canvas></div></div>
+                <div class="chart-card"><h4>请求量趋势 (最近1小时)</h4><div class="chart-container"><canvas id="requestChart"></canvas></div></div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+                <div class="card">
+                    <h4 style="color:var(--text-primary);font-size:14px;margin-bottom:14px;font-weight:700">任务队列</h4>
+                    <div class="status-row"><span class="label">CSV 导入队列</span><span class="value">2 待处理</span></div>
+                    <div class="progress-bar"><div class="progress-fill yellow" style="width:15%"></div></div>
+                    <div class="status-row"><span class="label">预测计算队列</span><span class="value">0 待处理</span></div>
+                    <div class="progress-bar"><div class="progress-fill green" style="width:0%"></div></div>
+                    <div class="status-row"><span class="label">报告生成队列</span><span class="value">1 待处理</span></div>
+                    <div class="progress-bar"><div class="progress-fill green" style="width:5%"></div></div>
+                    <div class="status-row"><span class="label">Webhook 队列</span><span class="value">0 待处理</span></div>
+                    <div class="progress-bar"><div class="progress-fill green" style="width:0%"></div></div>
+                </div>
+                <div class="card">
+                    <h4 style="color:var(--text-primary);font-size:14px;margin-bottom:14px;font-weight:700">数据库连接池</h4>
+                    <div class="status-row"><span class="label">最大连接数</span><span class="value">20</span></div>
+                    <div class="status-row"><span class="label">活跃连接数</span><span class="value">8</span></div>
+                    <div class="progress-bar"><div class="progress-fill green" style="width:40%"></div></div>
+                    <div class="status-row"><span class="label">空闲连接数</span><span class="value">12</span></div>
+                    <div class="status-row"><span class="label">等待队列</span><span class="value">0</span></div>
+                    <div class="status-row"><span class="label">平均查询时间</span><span class="value">4.2 ms</span></div>
+                </div>
+                <div class="card">
+                    <h4 style="color:var(--text-primary);font-size:14px;margin-bottom:14px;font-weight:700">服务健康状态</h4>
+                    <div class="status-row"><span class="label"><span class="health-dot healthy"></span>PHP-FPM</span><span class="value text-green">运行中</span></div>
+                    <div class="status-row"><span class="label"><span class="health-dot healthy"></span>Nginx</span><span class="value text-green">运行中</span></div>
+                    <div class="status-row"><span class="label"><span class="health-dot healthy"></span>MySQL</span><span class="value text-green">运行中</span></div>
+                    <div class="status-row"><span class="label"><span class="health-dot healthy"></span>Messenger Worker</span><span class="value text-green">运行中</span></div>
+                    <div class="status-row"><span class="label"><span class="health-dot degraded"></span>Mercure Hub</span><span class="value text-yellow">降级</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const labels=Array.from({length:12},(_,i)=>`${55-i*5}m前`).reverse();
+        const gridColor='rgba(30,42,58,0.6)';
+        const tickColor='#64748b';
+        new Chart(document.getElementById('latencyChart'),{type:'line',data:{labels,datasets:[
+            {label:'P50',data:[21,22,23,24,22,23,25,23,22,24,23,23],borderColor:'var(--green)',tension:.4,pointRadius:2,fill:false},
+            {label:'P95',data:[78,82,85,88,84,86,90,87,85,88,87,87],borderColor:'var(--yellow)',tension:.4,pointRadius:2,fill:false},
+            {label:'P99',data:[180,200,220,250,230,240,260,245,235,250,245,245],borderColor:'var(--red)',tension:.4,pointRadius:2,fill:false}
+        ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',font:{size:10}}}},scales:{x:{ticks:{color:tickColor,font:{size:10}},grid:{color:gridColor}},y:{ticks:{color:tickColor,font:{size:10}},grid:{color:gridColor}}}}});
+        new Chart(document.getElementById('requestChart'),{type:'bar',data:{labels,datasets:[
+            {label:'成功',data:[320,335,340,345,330,342,350,338,340,345,342,342],backgroundColor:'rgba(16,185,129,0.6)'},
+            {label:'失败',data:[3,5,4,2,6,3,4,5,3,2,3,3],backgroundColor:'rgba(239,68,68,0.6)'}
+        ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',font:{size:10}}}},scales:{x:{stacked:true,ticks:{color:tickColor,font:{size:10}},grid:{color:gridColor}},y:{stacked:true,ticks:{color:tickColor,font:{size:10}},grid:{color:gridColor}}}}});
+    </script>
+</body>
+</html>

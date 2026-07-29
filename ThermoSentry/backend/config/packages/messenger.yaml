@@ -1,0 +1,22 @@
+framework:
+    messenger:
+        transports:
+            async:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                retry_strategy:
+                    max_retries: 3
+                    delay: 1000
+                    multiplier: 2
+                    max_delay: 30000
+                failure_transport: failed
+
+            failed:
+                dsn: 'doctrine://default?queue_name=failed'
+
+            sync: 'sync://'
+
+        routing:
+            'App\Message\ImportReadingsMessage': async
+            'App\Message\ProcessAlertMessage': async
+            'App\Message\GenerateReportMessage': async
+            'App\Message\SendWebhookMessage': async

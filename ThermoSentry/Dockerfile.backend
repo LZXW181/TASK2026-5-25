@@ -1,0 +1,37 @@
+FROM php:8.1-fpm
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    git curl zip unzip libpng-dev libonig-dev libxml2-dev \
+    libzip-dev supervisor cron nginx \
+    && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Install Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+WORKDIR /app
+
+# Copy composer files first for caching
+COPY backend/composer.json backend/composer.lock* ./
+RUN composer install --no-dev --optimize-autoloader --no-scripts 2>/dev/null || true
+
+# Copy application code
+COPY backend/ .
+
+# Create necessary directories
+RUN mkdir -p var/cache var/log config/jwt public/bundles
+
+# Set permissions
+RUN chown -R www-data:www-data var/ cache/ log/ || true
+RUN chmod -R 775 var/ cache/ log/ || true
+
+# Copy nginx configuration
+COPY docker/nginx-backend.conf /etc/nginx/sites-available/default
+
+# Copy supervisord configuration
+COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+
+EXPOSE 8000
+
+CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]

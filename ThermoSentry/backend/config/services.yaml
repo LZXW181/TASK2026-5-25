@@ -1,0 +1,37 @@
+parameters:
+    app.backup_storage_path: '%kernel.project_dir%/var/backups'
+    app.report_storage_path: '%kernel.project_dir%/var/reports'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+
+    App\Controller\:
+        resource: '../src/Controller/'
+        tags: ['controller.service_arguments']
+
+    App\MessageHandler\:
+        resource: '../src/MessageHandler/'
+        tags: ['messenger.message_handler']
+
+    App\Service\EncryptionService:
+        arguments:
+            $appSecret: '%env(APP_SECRET)%'
+
+    App\Service\BackupService:
+        arguments:
+            $backupStoragePath: '%app.backup_storage_path%'
+            $mysqlPath: '%env(default:mysql_path:MYSQL_PATH)%'
+            $mysqldumpPath: '%env(default:mysqldump_path:MYSQLDUMP_PATH)%'
+
+    App\Service\ReportGeneratorService:
+        arguments:
+            $reportStoragePath: '%app.report_storage_path%'

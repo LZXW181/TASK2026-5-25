@@ -1,0 +1,11 @@
+mercure:
+    hubs:
+        default:
+            url: '%env(MERCURE_URL)%'
+            public_url: '%env(MERCURE_PUBLIC_URL)%'
+            jwt_secret: '%env(MERCURE_JWT_KEY)%'
+            jwt_publisher:
+                publish: '*'
+                subscribe: '*'
+            cookie_domain: '%env(default::HOSTNAME)%'
+            subscribe_url: '%env(MERCURE_PUBLIC_URL)%'

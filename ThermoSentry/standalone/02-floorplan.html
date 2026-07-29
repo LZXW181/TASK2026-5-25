@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThermoSentry - 楼层平面图</title>
+    <link rel="stylesheet" href="css/common.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="icon">🌡️</div>
+            <div><h2>ThermoSentry</h2><span>DC Monitor v1.0</span></div>
+        </div>
+        <nav class="nav-section">
+            <div class="nav-section-title">监控</div>
+            <a href="02-floorplan.html" class="nav-item active">📊 楼层平面图</a>
+            <a href="03-rackdetail.html" class="nav-item">🖥️ 机架详情</a>
+            <a href="04-alerts.html" class="nav-item">🔔 告警中心 <span class="nav-badge">3</span></a>
+        </nav>
+        <nav class="nav-section">
+            <div class="nav-section-title">分析</div>
+            <a href="05-reports.html" class="nav-item">📋 合规报告</a>
+            <a href="06-pue.html" class="nav-item">⚡ PUE 计算器</a>
+        </nav>
+        <nav class="nav-section">
+            <div class="nav-section-title">系统</div>
+            <a href="07-admin.html" class="nav-item">⚙️ 系统管理</a>
+            <a href="08-observability.html" class="nav-item">📈 运维监控</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-row">
+                <div class="user-avatar">A</div>
+                <div><div class="user-name">Admin</div><div class="user-role">系统管理员</div></div>
+            </div>
+        </div>
+    </aside>
+    <div class="main">
+        <div class="alert-ticker">
+            <span class="ticker-label">⚠️ 实时告警</span>
+            <div class="ticker-scroll"><span class="ticker-content">[Critical] Zone-A3 机架 R-17 预测温度将在30分钟内超过95°F | [Warning] Zone-B1 冷却效率指数 CEI=0.62 低于阈值 | [Info] CSV批量导入完成，共导入 2,450 条记录</span></div>
+        </div>
+        <div class="header">
+            <h3>楼层平面图</h3>
+            <span class="header-meta">设施: DC-East &nbsp;|&nbsp; 机架: 128 &nbsp;|&nbsp; 区域: 8</span>
+        </div>
+        <div class="content">
+            <div class="stats-bar">
+                <div class="stat-card"><div class="stat-label">平均温度</div><div class="stat-value">72.4°F</div><div class="stat-sub">正常范围</div></div>
+                <div class="stat-card warning"><div class="stat-label">最高温度</div><div class="stat-value">89.2°F</div><div class="stat-sub" style="color:var(--yellow)">Zone-A3 · R-17</div></div>
+                <div class="stat-card danger"><div class="stat-label">活跃告警</div><div class="stat-value">3</div><div class="stat-sub" style="color:var(--red)">1 Critical · 2 Warning</div></div>
+                <div class="stat-card"><div class="stat-label">平均 CEI</div><div class="stat-value">0.78</div><div class="stat-sub">冷却效率良好</div></div>
+            </div>
+            <div class="zone-grid" id="zoneGrid"></div>
+            <div class="thermal-legend">
+                <div class="legend-item"><div class="legend-color" style="background:var(--green)"></div>正常 (&lt;77°F)</div>
+                <div class="legend-item"><div class="legend-color" style="background:var(--yellow)"></div>偏高 (77-89.6°F)</div>
+                <div class="legend-item"><div class="legend-color" style="background:var(--orange)"></div>高温 (89.6-100.4°F)</div>
+                <div class="legend-item"><div class="legend-color" style="background:var(--red)"></div>危险 (&gt;100.4°F)</div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const zones = [
+            { name:'Zone-A1', racks:16, cei:0.82, status:'normal', temps:[68,70,72,69,71,73,70,72,68,71] },
+            { name:'Zone-A2', racks:16, cei:0.79, status:'normal', temps:[71,73,75,72,74,76,73,75,71,74] },
+            { name:'Zone-A3', racks:16, cei:0.62, status:'warning', temps:[82,85,88,84,87,91,86,89,83,87] },
+            { name:'Zone-A4', racks:16, cei:0.85, status:'normal', temps:[67,69,71,68,70,72,69,71,67,70] },
+            { name:'Zone-B1', racks:16, cei:0.71, status:'warning', temps:[78,81,84,80,83,86,82,85,79,82] },
+            { name:'Zone-B2', racks:16, cei:0.88, status:'normal', temps:[65,67,69,66,68,70,67,69,65,68] },
+            { name:'Zone-B3', racks:16, cei:0.76, status:'normal', temps:[73,75,77,74,76,78,75,77,73,76] },
+            { name:'Zone-B4', racks:16, cei:0.81, status:'normal', temps:[69,71,73,70,72,74,71,73,69,72] }
+        ];
+        function tempToColor(t) {
+            if (t < 77) return 'var(--green)';
+            if (t < 89.6) return 'var(--yellow)';
+            if (t < 100.4) return 'var(--orange)';
+            return 'var(--red)';
+        }
+        const grid = document.getElementById('zoneGrid');
+        zones.forEach(z => {
+            const cells = z.temps.map(t => `<div class="rack-cell" style="background:${tempToColor(t)};opacity:0.8" title="${t}°F"></div>`).join('');
+            grid.innerHTML += `
+                <div class="zone-card" onclick="window.location.href='03-rackdetail.html'">
+                    <div class="zone-header">
+                        <span class="zone-name">${z.name}</span>
+                        <span class="zone-status ${z.status}"></span>
+                    </div>
+                    <div class="zone-heatmap">${cells}</div>
+                    <div class="zone-info">
+                        <span>${z.racks} 机架</span>
+                        <span class="cei ${z.cei>=0.65?'good':'bad'}">CEI: ${z.cei.toFixed(2)}</span>
+                    </div>
+                </div>`;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+framework:
+    rate_limiter:
+        login_throttle:
+            policy: 'sliding_window'
+            interval: '1 minute'
+            limit: 5
+
+security:
+    password_hashers:
+        App\Entity\User: 'bcrypt'
+
+    providers:
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: username
+
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt))/
+            security: false
+
+        api:
+            pattern: ^/api
+            stateless: true
+            provider: app_user_provider
+            custom_authenticators:
+                - App\Security\TokenAuthenticator
+
+        main:
+            lazy: true
+            provider: app_user_provider
+            form_login:
+                login_path: api_auth_login
+                check_path: api_auth_login
+                username_path: username
+                password_path: password
+                enable_csrf: false
+
+    role_hierarchy:
+        ROLE_ADMIN: ROLE_FACILITY_ENGINEER
+        ROLE_FACILITY_ENGINEER: ROLE_VIEWER
+        ROLE_VIEWER: ROLE_USER
+
+    access_control:
+        - { path: ^/api/auth/login, roles: PUBLIC_ACCESS }
+        - { path: ^/api/health, roles: PUBLIC_ACCESS }
+        - { path: ^/api/doc, roles: PUBLIC_ACCESS }
+        - { path: ^/api/zones, roles: ROLE_USER }
+        - { path: ^/api/racks, roles: ROLE_USER }
+        - { path: ^/api/sensors, roles: ROLE_USER }
+        - { path: ^/api/readings, roles: ROLE_USER }
+        - { path: ^/api/alerts, roles: ROLE_USER }
+        - { path: ^/api/reports, roles: ROLE_VIEWER }
+        - { path: ^/api/config, roles: ROLE_FACILITY_ENGINEER }
+        - { path: ^/api/users, roles: ROLE_ADMIN }
+        - { path: ^/api/backups, roles: ROLE_ADMIN }
+        - { path: ^/api, roles: ROLE_USER }

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThermoSentry - 登录</title>
+    <link rel="stylesheet" href="css/common.css">
+</head>
+<body class="login-page">
+    <div class="login-container">
+        <div class="login-logo">
+            <div class="icon">🌡️</div>
+            <h1>ThermoSentry</h1>
+            <p>数据中心环境监控系统</p>
+        </div>
+        <div class="login-error" id="errorMsg">用户名或密码错误，请重试</div>
+        <form id="loginForm" onsubmit="return handleLogin(event)">
+            <div class="form-group">
+                <label style="color:var(--text-secondary)">用户名</label>
+                <input class="login-input" type="text" id="username" placeholder="请输入用户名" value="admin">
+            </div>
+            <div class="form-group">
+                <label style="color:var(--text-secondary)">密码</label>
+                <input class="login-input" type="password" id="password" placeholder="请输入密码" value="Admin12345">
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+                <label style="color:var(--text-muted);font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer">
+                    <input type="checkbox" checked style="accent-color:var(--accent)"> 记住我
+                </label>
+                <a href="#" style="color:var(--accent);font-size:12px">忘记密码？</a>
+            </div>
+            <button type="submit" class="login-btn">登 录</button>
+        </form>
+        <div class="login-footer">ThermoSentry DC Monitor v1.0 © 2026</div>
+    </div>
+    <script>
+        function handleLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+            if (u === 'admin' && p === 'Admin12345') {
+                window.location.href = '02-floorplan.html';
+            } else {
+                document.getElementById('errorMsg').classList.add('show');
+            }
+            return false;
+        }
+    </script>
+</body>
+</html>
